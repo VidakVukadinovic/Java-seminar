@@ -1,0 +1,235 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JDialog.java to edit this template
+ */
+package Forme;
+
+import Komunikacija.Komunikacija;
+import KomunikacijaZ.Odgovor;
+import KomunikacijaZ.Operacije;
+import KomunikacijaZ.Zahtev;
+import Model.Gost;
+import javax.swing.JOptionPane;
+
+/**
+ *
+ * @author vidak
+ */
+public class UnesiGosta extends javax.swing.JDialog {
+    
+    private final Integer idSto;         // sto nasleđen iz parenta
+    private Gost selektovaniGost;              // rezultat dijaloga
+    private boolean submitting = false;
+    
+    public UnesiGosta(java.awt.Frame parent, boolean modal) {
+        this(parent, modal, null);       // stari ctor i dalje radi (bez stola)
+    }
+    public UnesiGosta(java.awt.Frame parent, boolean modal, Integer idSto){
+        super(parent, modal);
+        this.idSto = idSto;
+        initComponents();
+        setLocationRelativeTo(parent);    
+        
+        btnNazad.addActionListener(e -> { selektovaniGost = null; dispose(); });
+        btnDodaj.addActionListener(e -> onOk());
+    }
+
+    public Model.Gost getSelektovaniGost() { return selektovaniGost; }
+
+    private void onOk() {
+            if (submitting) return;
+            submitting = true;
+            String ime = txtIme.getText().trim();
+            String prezime = txtPrezime.getText().trim();
+            if (ime.isEmpty() || prezime.isEmpty()) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Unesite ime i prezime.");
+                return;
+            }
+            if (idSto == null) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Nije prosleđen sto iz parent forme.");
+                return;
+            }
+
+            try {
+                Model.Gost g = new Model.Gost();
+                g.setIme(ime);
+                g.setPrezime(prezime);
+                g.setIdSto(idSto); // veži za sto
+
+                // 1) pokušaj kreiranje gosta
+                Komunikacija.getInstance().getPosiljalac()
+                    .posalji(new Zahtev(Operacije.KREIRAJ_GOSTA, g));
+                Odgovor odg = (Odgovor) Komunikacija.getInstance().getPrimalac().primi();
+
+                Object body = (odg == null) ? null : odg.getOdgovor();
+                if (body instanceof Exception) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "Greška pri čuvanju gosta: " + ((Exception) body).getMessage());
+                    return;
+                }
+
+                if (body instanceof Model.Gost) {
+                    selektovaniGost = (Model.Gost) body; // server vratio gosta sa ID-jem
+                    dispose();
+                    return;
+                }
+                if (body instanceof Number) {
+                    g.setIdGosta(((Number) body).intValue());
+                    selektovaniGost = g;
+                    dispose();
+                    return;
+                }
+
+                // 2) fallback: server je vratio null — pronađi poslednje ubačenog gosta po imenu/prezimenu/stolu
+                String imeSql = ime.replace("'", "''");
+                String prezSql = prezime.replace("'", "''");
+                String where = String.format(
+                    "ime='%s' AND prezime='%s' AND idSto=%d ORDER BY idGosta DESC LIMIT 1",
+                    imeSql, prezSql, idSto
+                );
+                Komunikacija.getInstance().getPosiljalac()
+                    .posalji(new Zahtev(Operacije.PRETRAZI_GOSTE, where));
+                Odgovor odg2 = (Odgovor) Komunikacija.getInstance().getPrimalac().primi();
+                Object body2 = (odg2 == null) ? null : odg2.getOdgovor();
+                if (body2 instanceof Exception) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "Greška pri pretrazi gostiju: " + ((Exception) body2).getMessage());
+                    return;
+                }
+                if (!(body2 instanceof java.util.List)) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "Neočekivan odgovor servera pri pretrazi (očekujem listu gostiju).");
+                    return;
+                }
+                java.util.List<?> lista = (java.util.List<?>) body2;
+                if (lista.isEmpty() || !(lista.get(0) instanceof Model.Gost)) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "Gost nije pronađen nakon kreiranja.");
+                    return;
+                }
+                selektovaniGost = (Model.Gost) lista.get(0);
+                dispose();
+            } catch (Exception ex) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Greška: " + ex.getMessage());
+            }
+        }
+
+
+    
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jLabel1 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        btnNazad = new javax.swing.JButton();
+        btnDodaj = new javax.swing.JButton();
+        txtPrezime = new javax.swing.JTextField();
+        txtIme = new javax.swing.JTextField();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+
+        jLabel1.setText("Ime");
+
+        jLabel3.setText("Prezime");
+
+        btnNazad.setText("Nazad");
+
+        btnDodaj.setText("OK");
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 52, Short.MAX_VALUE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtPrezime)
+                            .addComponent(txtIme)))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(btnNazad, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 52, Short.MAX_VALUE)
+                        .addComponent(btnDodaj, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap())
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(txtIme, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel3)
+                    .addComponent(txtPrezime, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnNazad)
+                    .addComponent(btnDodaj))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ClassNotFoundException ex) {
+            java.util.logging.Logger.getLogger(UnesiGosta.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (InstantiationException ex) {
+            java.util.logging.Logger.getLogger(UnesiGosta.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (IllegalAccessException ex) {
+            java.util.logging.Logger.getLogger(UnesiGosta.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(UnesiGosta.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the dialog */
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                UnesiGosta dialog = new UnesiGosta(new javax.swing.JFrame(), true);
+                dialog.addWindowListener(new java.awt.event.WindowAdapter() {
+                    @Override
+                    public void windowClosing(java.awt.event.WindowEvent e) {
+                        System.exit(0);
+                    }
+                });
+                dialog.setVisible(true);
+            }
+        });
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnDodaj;
+    private javax.swing.JButton btnNazad;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JTextField txtIme;
+    private javax.swing.JTextField txtPrezime;
+    // End of variables declaration//GEN-END:variables
+
+}
