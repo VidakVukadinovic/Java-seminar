@@ -2,6 +2,14 @@
 
 A desktop system for managing restaurant orders, waiters, menu items and tables, built for the Software Design course at the Faculty of Organizational Sciences, University of Belgrade. The code and UI are in Serbian; this README explains the structure in English.
 
+## The product view
+
+| | |
+|---|---|
+| **User** | Waiters and restaurant managers during busy service |
+| **Problem** | Orders written on paper and re-typed lead to mistakes, slow billing and no overview of what is open |
+| **Solution** | One shared system: waiters create and update orders at the table, managers keep the menu, staff and shifts up to date |
+
 ## What it does
 
 - Waiters log in and create orders (*narudžbenice*) with line items for a guest and table
